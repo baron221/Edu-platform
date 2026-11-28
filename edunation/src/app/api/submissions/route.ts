@@ -80,11 +80,11 @@ export async function GET(req: NextRequest) {
 
             const where: any = {};
             if (lessonId) where.lessonId = lessonId;
-            if (courseId) {
-                where.lesson = {
-                    courseId: courseId
-                };
-            }
+            const lessonFilter: { courseId?: string; course?: { instructorId: string } } = {};
+            if (courseId) lessonFilter.courseId = courseId;
+            // Instructors only see submissions from their own courses
+            if (user.role !== 'admin') lessonFilter.course = { instructorId: user.id };
+            if (Object.keys(lessonFilter).length > 0) where.lesson = lessonFilter;
             if (userId) where.userId = userId;
 
             const submissions = await prisma.submission.findMany({
@@ -134,6 +134,20 @@ export async function PATCH(req: NextRequest) {
 
         if (!id) {
             return NextResponse.json({ error: 'Submission ID is required' }, { status: 400 });
+        }
+
+        // Instructors may only grade submissions in their own courses
+        if (user.role !== 'admin') {
+            const existing = await prisma.submission.findUnique({
+                where: { id },
+                select: { lesson: { select: { course: { select: { instructorId: true } } } } }
+            });
+            if (!existing) {
+                return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
+            }
+            if (existing.lesson.course.instructorId !== user.id) {
+                return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+            }
         }
 
         const updated = await prisma.submission.update({
