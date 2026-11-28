@@ -27,11 +27,21 @@ interface Submission {
     };
 }
 
+interface AiGradeResult {
+    grade: number;
+    maxGrade: number;
+    status: 'APPROVED' | 'REJECTED';
+    feedback: string;
+    strengths: string[];
+    improvements: string[];
+    confidence: 'high' | 'medium' | 'low';
+}
+
 export default function InstructorSubmissionsPage() {
     const params = useParams();
     const courseId = params.id as string;
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const { data: session } = useSession({
         required: true,
         onUnauthenticated() { router.push('/login'); }
@@ -42,6 +52,8 @@ export default function InstructorSubmissionsPage() {
     const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
     const [grading, setGrading] = useState(false);
     const [gradeData, setGradeData] = useState({ status: 'APPROVED' as any, grade: '', feedback: '' });
+    const [aiChecking, setAiChecking] = useState(false);
+    const [aiResult, setAiResult] = useState<AiGradeResult | null>(null);
 
     useEffect(() => {
         const fetchSubmissions = async () => {
@@ -82,7 +94,7 @@ export default function InstructorSubmissionsPage() {
                 setSubmissions(prev => prev.map(s => 
                     s.id === selectedSubmission.id ? { ...s, ...gradeData } : s
                 ));
-                setSelectedSubmission(null);
+                closeModal();
             } else {
                 toast.error(t.ai.quiz.error || 'Error');
             }
@@ -91,6 +103,39 @@ export default function InstructorSubmissionsPage() {
         } finally {
             setGrading(false);
         }
+    };
+
+    const handleAiGrade = async () => {
+        if (!selectedSubmission) return;
+        setAiChecking(true);
+        try {
+            const res = await fetch(`/api/submissions/${selectedSubmission.id}/ai-grade`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ language }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                toast.error(data.error || t.ai.grade.error);
+                return;
+            }
+            const result = data as AiGradeResult;
+            setAiResult(result);
+            setGradeData({
+                status: result.status,
+                grade: String(result.grade),
+                feedback: result.feedback,
+            });
+        } catch {
+            toast.error(t.ai.grade.error);
+        } finally {
+            setAiChecking(false);
+        }
+    };
+
+    const closeModal = () => {
+        setSelectedSubmission(null);
+        setAiResult(null);
     };
 
     const getStatusText = (status: string) => {
@@ -169,6 +214,7 @@ export default function InstructorSubmissionsPage() {
                                         className={styles.actionBtn}
                                         onClick={() => {
                                             setSelectedSubmission(s);
+                                            setAiResult(null);
                                             setGradeData({
                                                 status: s.status,
                                                 grade: s.grade || '',
@@ -194,7 +240,7 @@ export default function InstructorSubmissionsPage() {
 
             {/* Review Modal */}
             {selectedSubmission && (
-                <div className={styles.modalOverlay} onClick={() => setSelectedSubmission(null)}>
+                <div className={styles.modalOverlay} onClick={closeModal}>
                     <div className={styles.modalContent} onClick={e => e.stopPropagation()}>
                         <h2 className={styles.modalTitle}>{t.instructor.edit}</h2>
                         
@@ -214,6 +260,40 @@ export default function InstructorSubmissionsPage() {
                                 </a>
                             </div>
                         )}
+
+                        <div className={styles.aiBox}>
+                            <button
+                                type="button"
+                                className={styles.aiBtn}
+                                onClick={handleAiGrade}
+                                disabled={aiChecking}
+                            >
+                                {aiChecking ? t.ai.grade.checking : t.ai.grade.button}
+                            </button>
+                            {aiResult && (
+                                <div className={styles.aiResult}>
+                                    <p className={styles.aiHint}>
+                                        {t.ai.grade.hint} {t.ai.grade.confidence}: <strong>{aiResult.confidence}</strong> · {aiResult.grade}/{aiResult.maxGrade}
+                                    </p>
+                                    {aiResult.strengths.length > 0 && (
+                                        <>
+                                            <div className={styles.aiListTitle}>✅ {t.ai.grade.strengths}</div>
+                                            <ul className={styles.aiList}>
+                                                {aiResult.strengths.map((item, i) => <li key={i}>{item}</li>)}
+                                            </ul>
+                                        </>
+                                    )}
+                                    {aiResult.improvements.length > 0 && (
+                                        <>
+                                            <div className={styles.aiListTitle}>🛠 {t.ai.grade.improvements}</div>
+                                            <ul className={styles.aiList}>
+                                                {aiResult.improvements.map((item, i) => <li key={i}>{item}</li>)}
+                                            </ul>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
                         <form onSubmit={handleGrade}>
                             <div className={styles.field}>
@@ -245,7 +325,7 @@ export default function InstructorSubmissionsPage() {
                             </div>
 
                             <div className={styles.field}>
-                                <label className={styles.label}>Feedback</label>
+                                <label className={styles.label}>{t.ai.grade.feedback}</label>
                                 <textarea 
                                     className={styles.textarea}
                                     style={{ background: '#fff', color: '#1e293b', border: '1px solid #cbd5e1' }}
@@ -257,7 +337,7 @@ export default function InstructorSubmissionsPage() {
                             </div>
 
                             <div className={styles.modalActions}>
-                                <button type="button" className={styles.actionBtn} style={{ background: '#94a3b8' }} onClick={() => setSelectedSubmission(null)}>
+                                <button type="button" className={styles.actionBtn} style={{ background: '#94a3b8' }} onClick={closeModal}>
                                     {t.instructor.cancel}
                                 </button>
                                 <button type="submit" className={styles.approveBtn} style={{ padding: '10px 24px', borderRadius: '12px', border: 'none', cursor: 'pointer', background: '#10b981', color: '#fff' }} disabled={grading}>

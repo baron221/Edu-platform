@@ -350,6 +350,17 @@ export const translations = {
         },
         // AI
         ai: {
+            grade: {
+                button: '✨ Check with AI',
+                checking: '✨ AI is reviewing...',
+                hint: 'AI suggestion — review and edit before saving.',
+                confidence: 'Confidence',
+                strengths: 'Strengths',
+                improvements: 'To improve',
+                error: 'AI review failed. Please try again.',
+                label: 'Grade',
+                feedback: 'Feedback',
+            },
             quiz: {
                 title: 'Test Your Knowledge!',
                 desc: 'Have our AI generate a custom 5-question quiz based on this lesson to reinforce what you learned.',
@@ -1049,6 +1060,17 @@ export const translations = {
         },
         // AI
         ai: {
+            grade: {
+                button: '✨ AI bilan tekshirish',
+                checking: '✨ AI tekshirmoqda...',
+                hint: 'AI taklifi — saqlashdan oldin tekshirib, kerak bo\'lsa tahrirlang.',
+                confidence: 'Ishonch',
+                strengths: 'Kuchli tomonlari',
+                improvements: 'Yaxshilash kerak',
+                error: 'AI tekshiruvida xatolik. Qayta urinib ko\'ring.',
+                label: 'Baho',
+                feedback: 'Izoh',
+            },
             quiz: {
                 title: 'Bilimingizni sinab ko\'ring!',
                 desc: 'AI yordamida ushbu dars bo\'yicha 5 savollik viktorina yarating va o\'rganganlaringizni mustahkamlang.',
@@ -1735,6 +1757,17 @@ export const translations = {
         },
         // AI
         ai: {
+            grade: {
+                button: '✨ Проверить с AI',
+                checking: '✨ AI проверяет...',
+                hint: 'Предложение AI — проверьте и отредактируйте перед сохранением.',
+                confidence: 'Уверенность',
+                strengths: 'Сильные стороны',
+                improvements: 'Что улучшить',
+                error: 'Ошибка проверки AI. Попробуйте ещё раз.',
+                label: 'Оценка',
+                feedback: 'Отзыв',
+            },
             quiz: {
                 title: 'Проверьте свои знания!',
                 desc: 'Попросите ИИ создать тест из 5 вопросов по этому уроку, чтобы закрепить пройденный материал.',
