@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/context/LanguageContext';
 import Timer from './Timer';
 import MonacoEditor from '../MonacoEditor';
 import styles from './ExamPlayer.module.css';
@@ -12,6 +13,7 @@ interface ExamPlayerProps {
 
 export default function ExamPlayer({ examId }: ExamPlayerProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [exam, setExam] = useState<any>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -130,7 +132,7 @@ export default function ExamPlayer({ examId }: ExamPlayerProps) {
   };
 
   if (error) return <div className={styles.loading}>{error}</div>;
-  if (!exam) return <div className={styles.loading}>Loading...</div>;
+  if (!exam) return <div className={styles.loading}>{t.examPlayer.loading}</div>;
 
   // Render Start Screen
   if (!attempt || attempt.status === 'READY') {
@@ -138,22 +140,22 @@ export default function ExamPlayer({ examId }: ExamPlayerProps) {
       <div className={styles.viewer} style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div className={styles.questionCard} style={{ textAlign: 'center' }}>
           <h1 className={styles.title} style={{ fontSize: '32px', marginBottom: '16px' }}>{exam.title}</h1>
-          <p style={{ color: '#64748b', marginBottom: '32px' }}>{exam.description || 'No description provided.'}</p>
+          <p style={{ color: '#64748b', marginBottom: '32px' }}>{exam.description || t.examPlayer.noDescription}</p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '40px', marginBottom: '40px' }}>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#94a3b8' }}>Duration</div>
-              <div style={{ fontSize: '24px', fontWeight: 800 }}>{exam.timeLimit} min</div>
+              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#94a3b8' }}>{t.examPlayer.duration}</div>
+              <div style={{ fontSize: '24px', fontWeight: 800 }}>{exam.timeLimit} {t.examPlayer.minutes}</div>
             </div>
             <div>
-              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#94a3b8' }}>Questions</div>
+              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#94a3b8' }}>{t.examPlayer.questions}</div>
               <div style={{ fontSize: '24px', fontWeight: 800 }}>{exam.questions.length}</div>
             </div>
           </div>
           <button className={styles.submitBtn} onClick={startExam} disabled={starting}>
-            {starting ? 'Initializing...' : '🚀 Start Exam Now'}
+            {starting ? t.examPlayer.initializing : t.examPlayer.start}
           </button>
           <p style={{ fontSize: '12px', color: '#ef4444', marginTop: '16px', fontWeight: 500 }}>
-            ⚠️ Once started, the timer cannot be paused.
+            {t.examPlayer.warning}
           </p>
         </div>
       </div>
@@ -166,9 +168,9 @@ export default function ExamPlayer({ examId }: ExamPlayerProps) {
         <div className={styles.viewer} style={{ justifyContent: 'center', alignItems: 'center' }}>
           <div className={styles.questionCard} style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '64px', marginBottom: '20px' }}>✅</div>
-            <h1 className={styles.title}>Exam Submitted</h1>
-            <p style={{ color: '#64748b', margin: '16px 0 32px' }}>Your attempt has been recorded. Results will be available soon.</p>
-            <button className={styles.navBtn} style={{ width: 'auto', padding: '0 24px' }} onClick={() => router.push('/courses')}>Back to Courses</button>
+            <h1 className={styles.title}>{t.examPlayer.submitted}</h1>
+            <p style={{ color: '#64748b', margin: '16px 0 32px' }}>{t.examPlayer.submittedMessage}</p>
+            <button className={styles.navBtn} style={{ width: 'auto', padding: '0 24px' }} onClick={() => router.push('/courses')}>{t.examPlayer.backToCourses}</button>
           </div>
         </div>
       );
