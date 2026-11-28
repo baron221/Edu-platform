@@ -83,7 +83,7 @@ export default function LeaderboardPage() {
                             <div key={u.id} className={`${styles.listItem} ${isMe ? styles.isMe : ''}`}>
                                 <div className={styles.listRank}>#{rank}</div>
                                 <div className={styles.listAvatar}>
-                                    {u.image ? <img src={u.image} alt="" /> : <div>{(u.name || 'U')[0].toUpperCase()}</div>}
+                                    {u.image ? <img src={u.image} alt={u.name ? `${u.name} avatar` : 'User avatar'} /> : <div>{(u.name || 'U')[0].toUpperCase()}</div>}
                                 </div>
                                 <div className={styles.listInfo}>
                                     <div className={styles.listName}>{u.name || 'Anonymous'} {isMe && '(You)'}</div>
