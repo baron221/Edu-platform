@@ -6,7 +6,7 @@ EduNationUz is a premium online education platform built with modern web technol
 
 - **Framework:** [Next.js 16.1.6](https://nextjs.org/) (App Router, Turbopack)
 - **UI & Components:** React 19, Custom CSS Modules (Vanilla CSS) for a premium, responsive look.
-- **Database ORM:** [Prisma](https://www.prisma.io/) (Current Database: SQLite for local dev, easily swappable to PostgreSQL/MySQL via `DATABASE_URL`)
+- **Database ORM:** [Prisma](https://www.prisma.io/) (PostgreSQL, configured via `DATABASE_URL`)
 - **Authentication:** [NextAuth.js](https://next-auth.js.org/) (v4)
 - **Video Streaming:** [Mux](https://mux.com/) (using `@mux/mux-node` & `@mux/mux-player-react`)
 - **AI Integration:** [Google Gemini](https://ai.google.dev/) (using `@ai-sdk/google` & `ai` package)
@@ -41,18 +41,20 @@ EduNationUz is a premium online education platform built with modern web technol
 ### 2. Installation
 Clone this repository and install the dependencies:
 ```bash
+git clone https://github.com/Baron221/edu-platform.git
+cd edu-platform/edunation
 npm install
 ```
 
 ### 3. Environment Variables
-You will need an environment file to run the project. Copy `.env.example` to `.env.local` (and/or `.env`) and populate the missing secrets.
+You will need an environment file to run the project. Copy `edunation/.env.example` to `edunation/.env.local` (and/or `.env`) and populate the missing secrets.
 
 ```bash
 cp .env.example .env.local
 ```
 
 **Crucial Variables for Local Dev:**
-- `DATABASE_URL` (e.g., `"file:./dev.db"`)
+- `DATABASE_URL` (a PostgreSQL connection string, e.g. `postgresql://user:password@localhost:5432/edunation`)
 - `NEXTAUTH_SECRET` (generate using `openssl rand -base64 32`)
 - `NEXTAUTH_URL` (Usually `http://localhost:3000` OR your `ngrok` URL if testing webhooks)
 - `RESEND_API_KEY` (for email functionality)
@@ -97,6 +99,9 @@ If you need to test these features locally, **you must expose your local server 
 
 ## 📁 Repository Structure
 
+All application code lives in the `edunation/` folder.
+
+
 - `/src/app/` - Next.js App Router (Pages, API Routes, Layouts)
   - `/api/` - Backend endpoints, webhook handlers (`/payme`, `/stripe`), and auth endpoints.
   - `/(dashboard)/` - Protected dashboard layouts and views for Admins & Instructors.
@@ -109,3 +114,11 @@ If you need to test these features locally, **you must expose your local server 
 - The **Forgot Password Flow** has just been successfully implemented from backend to frontend. Ensure `email.ts` is saved using `UTF-8` encoding.
 - **Admin global controls** and subscription overrides are operational in the Admin dashboard.
 - If encountering a `[CLIENT_FETCH_ERROR] "Failed to fetch"` error on the login screen, it strictly means you opened `localhost` in your browser while `NEXTAUTH_URL` inside `.env` was set to an `ngrok` domain. Always open the exact domain string specified in `NEXTAUTH_URL`.
+
+## 🤝 Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
