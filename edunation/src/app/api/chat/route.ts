@@ -3,18 +3,22 @@ import { google } from '@ai-sdk/google';
 import prisma from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { buildCourseKnowledge } from '@/lib/courseKnowledge';
 
-// Allow streaming responses up to 30 seconds
-export const maxDuration = 30;
+// Allow streaming responses up to 60 seconds (course-wide context is larger)
+export const maxDuration = 60;
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', uz: 'Uzbek (Latin script)', ru: 'Russian' };
 
 export async function POST(req: Request) {
     try {
         const body = await req.json();
         console.log("INCOMING CHAT REQUEST:", { ...body, images: body.images ? `[${body.images.length} images]` : 'none' });
 
-        const { messages, chatId, context, lessonId, images } = body;
+        const { messages, chatId, context, lessonId, courseId, images, language } = body;
         const session = await getServerSession(authOptions);
-        const userId = (session?.user as any)?.id;
+        const sessionUser = session?.user as { id?: string; role?: string } | undefined;
+        const userId = sessionUser?.id;
 
         // Determine or create session ID
         let currentChatId = chatId;
@@ -54,16 +58,43 @@ export async function POST(req: Request) {
             });
         }
 
-        let systemPromptContext = context ? `\n\nCurrent Context: ${context}` : '';
+        let systemPromptContext = context ? `\n\nCurrent Context: ${String(context).slice(0, 1000)}` : '';
 
-        if (lessonId) {
-            const lesson = await (prisma as any).lesson.findUnique({
+        // Course-wide knowledge base (only lessons this user may open)
+        let resolvedCourseId: string | undefined = typeof courseId === 'string' ? courseId : undefined;
+        if (!resolvedCourseId && typeof lessonId === 'string') {
+            const lesson = await prisma.lesson.findUnique({
                 where: { id: lessonId },
-                select: { content: true }
-            }) as any;
-            if (lesson && lesson.content) {
-                systemPromptContext += `\n\nLesson Knowledge Base:\n${lesson.content}`;
+                select: { courseId: true },
+            });
+            resolvedCourseId = lesson?.courseId;
+        }
+
+        if (resolvedCourseId) {
+            const knowledge = await buildCourseKnowledge(
+                resolvedCourseId,
+                typeof lessonId === 'string' ? lessonId : undefined,
+                { id: userId, role: sessionUser?.role }
+            );
+            if (knowledge && knowledge.text) {
+                systemPromptContext += `
+
+COURSE KNOWLEDGE BASE
+Answer from the course material below whenever it covers the question.
+- When you use it, cite the lesson in bold at the end of the sentence or paragraph, e.g. **(Lesson 3: CSS Flexbox)**.
+- Prefer the CURRENT LESSON, but connect ideas to other lessons when helpful ("you saw this in Lesson 2").
+- If the material does not cover the question, say so briefly, then answer from general knowledge without citing a lesson.
+- Never claim a lesson says something it does not.
+
+<course_material>
+${knowledge.text}
+</course_material>`;
             }
+        }
+
+        const replyLanguage = LANGUAGE_NAMES[language as string];
+        if (replyLanguage) {
+            systemPromptContext += `\n\nThe student's interface language is ${replyLanguage}. Reply in the language the student writes in; if unclear, use ${replyLanguage}.`;
         }
 
         const coreMessages = messages.map((m: any) => {

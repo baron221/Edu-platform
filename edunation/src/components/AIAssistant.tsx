@@ -9,10 +9,11 @@ import { useLanguage } from '@/context/LanguageContext';
 interface AIAssistantProps {
     context?: string;
     lessonId?: string;
+    courseId?: string;
 }
 
-export default function AIAssistant({ context, lessonId }: AIAssistantProps) {
-    const { t } = useLanguage();
+export default function AIAssistant({ context, lessonId, courseId }: AIAssistantProps) {
+    const { t, language } = useLanguage();
     const tr = t.ai.assistant;
     const [isOpen, setIsOpen] = useState(false);
     const [chatId, setChatId] = useState<string>('');
@@ -69,7 +70,7 @@ export default function AIAssistant({ context, lessonId }: AIAssistantProps) {
         sendMessage(
             { text: inputValue || "Here is an image." },
             {
-                body: { chatId, context, lessonId, images: attachments },
+                body: { chatId, context, lessonId, courseId, language, images: attachments },
             }
         );
         setInputValue('');
