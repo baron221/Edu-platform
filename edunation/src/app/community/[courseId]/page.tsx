@@ -197,7 +197,7 @@ export default function CommunityPage() {
                     <div className={styles.headerTitle}>
                         <span style={{ fontSize: '22px' }}>💬</span> {courseName || 'Course Community'}
                     </div>
-                    <div className={styles.headerSub}>{messages.length} messages · Live Sync Active</div>
+                    <div className={styles.headerSub}>{messages.length} {t.community.messages} · {t.community.liveSync}</div>
                 </div>
             </div>
 
@@ -245,9 +245,9 @@ export default function CommunityPage() {
                                                 {/* Action buttons (hover) */}
                                                 {hoveredId === msg.id && (
                                                     <div className={`${styles.actions} ${isOwn ? styles.actionsOwn : styles.actionsOther}`}>
-                                                        <button className={styles.actionBtn} onClick={() => { setReplyTo(msg); inputRef.current?.focus(); }} title="Reply">↩</button>
+                                                        <button className={styles.actionBtn} onClick={() => { setReplyTo(msg); inputRef.current?.focus(); }} title={t.community.reply}>↩</button>
                                                         {(isOwn || role === 'admin' || role === 'instructor') && (
-                                                            <button className={`${styles.actionBtn} ${styles.actionDel}`} onClick={() => deleteMsg(msg.id)} title="Delete">🗑</button>
+                                                            <button className={`${styles.actionBtn} ${styles.actionDel}`} onClick={() => deleteMsg(msg.id)} title={t.community.delete}>🗑</button>
                                                         )}
                                                     </div>
                                                 )}
@@ -294,7 +294,7 @@ export default function CommunityPage() {
                             {replyTo && (
                                 <div className={styles.replyBanner}>
                                     <div>
-                                        <div className={styles.replyBannerAuthor}>Replying to {replyTo.author.name}</div>
+                                        <div className={styles.replyBannerAuthor}>{t.community.replyingTo} {replyTo.author.name}</div>
                                         <div className={styles.replyBannerText}>{replyTo.text.slice(0, 60)}{replyTo.text.length > 60 ? '…' : ''}</div>
                                     </div>
                                     <button className={styles.replyClose} onClick={() => setReplyTo(null)}>✕</button>
@@ -321,7 +321,7 @@ export default function CommunityPage() {
                         </>
                     ) : (
                         <div className={styles.loginPrompt}>
-                            <Link href="/login" className={styles.loginLink}>Sign in to send messages</Link>
+                            <Link href="/login" className={styles.loginLink}>{t.community.signInToSend}</Link>
                         </div>
                     )}
                 </div>
