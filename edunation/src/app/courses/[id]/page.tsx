@@ -850,6 +850,7 @@ export default function CourseDetailPage() {
             <AIAssistant
                 context={`The student is currently viewing the course titled "${course.title}" (${course.category}). ${activeLesson ? `They are currently on the lesson: "${activeLesson.title}".` : ''}`}
                 lessonId={activeLesson?.id}
+                courseId={course.id}
             />
 
             {showCert && (
