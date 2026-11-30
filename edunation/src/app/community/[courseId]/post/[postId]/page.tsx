@@ -131,7 +131,7 @@ export default function CommunityPostPage() {
                                 </div>
                             ) : (
                                 <div className={styles.loginPrompt}>
-                                    <Link href="/login">{t.community.reply}</Link> {t.community.signInToReply}
+                                    <Link href="/login">{t.community.signIn}</Link> {t.community.signInToReply}
                                 </div>
                             )}
                         </div>
