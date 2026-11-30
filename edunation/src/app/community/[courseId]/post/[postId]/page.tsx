@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { useLanguage } from '@/context/LanguageContext';
 import { toast } from 'react-hot-toast';
 import styles from './page.module.css';
 
@@ -20,6 +21,7 @@ function Avatar({ user }: { user: Author }) {
 export default function CommunityPostPage() {
     const { courseId, postId } = useParams() as { courseId: string; postId: string };
     const { data: session } = useSession();
+    const { t } = useLanguage();
     const [post, setPost] = useState<Post | null>(null);
     const [replies, setReplies] = useState<Reply[]>([]);
     const [body, setBody] = useState('');
@@ -60,14 +62,14 @@ export default function CommunityPostPage() {
     };
 
     if (!post) return (
-        <div style={{ textAlign: 'center', padding: '80px 24px', color: '#94a3b8' }}>Loading...</div>
+        <div style={{ textAlign: 'center', padding: '80px 24px', color: '#94a3b8' }}>{t.community.loading}</div>
     );
 
     return (
         <div className={styles.page}>
             {/* Back link */}
             <div className="container" style={{ paddingTop: 32 }}>
-                <Link href={`/community/${courseId}`} className={styles.backLink}>← Back to Community</Link>
+                <Link href={`/community/${courseId}`} className={styles.backLink}>← {t.community.backToCommunity}</Link>
             </div>
 
             <section className="section">
@@ -76,7 +78,7 @@ export default function CommunityPostPage() {
                         {/* Post */}
                         <article className={styles.postCard}>
                             {post.isAnnouncement && <div className={styles.annBanner}>📢 Announcement</div>}
-                            {post.isPinned && <div className={styles.pinBanner}>📌 Pinned Post</div>}
+                            {post.isPinned && <div className={styles.pinBanner}>📌 {t.community.pinnedPost}</div>}
                             <div className={styles.postHeader}>
                                 <Avatar user={post.author} />
                                 <div>
@@ -92,7 +94,7 @@ export default function CommunityPostPage() {
                         {/* Replies */}
                         <div className={styles.repliesSection}>
                             <h2 className={styles.repliesTitle}>
-                                💬 {replies.length} {replies.length === 1 ? 'Reply' : 'Replies'}
+                                💬 {replies.length} {replies.length === 1 ? t.community.reply : t.community.replies}
                             </h2>
 
                             {replies.map(reply => (
@@ -114,7 +116,7 @@ export default function CommunityPostPage() {
                                 <div className={styles.replyBox}>
                                     <textarea
                                         className={styles.textarea}
-                                        placeholder="Write your reply..."
+                                        placeholder={t.community.replyPlaceholder}
                                         rows={4}
                                         value={body}
                                         onChange={e => setBody(e.target.value)}
@@ -123,13 +125,13 @@ export default function CommunityPostPage() {
                                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                                         <span style={{ fontSize: 12, color: '#475569', alignSelf: 'center' }}>Ctrl+Enter to send</span>
                                         <button className="btn btn-primary" onClick={submitReply} disabled={submitting || !body.trim()}>
-                                            {submitting ? 'Posting...' : 'Reply'}
+                                            {submitting ? t.community.posting : t.community.reply}
                                         </button>
                                     </div>
                                 </div>
                             ) : (
                                 <div className={styles.loginPrompt}>
-                                    <Link href="/login">Sign in</Link> to reply to this discussion.
+                                    <Link href="/login">{t.community.reply}</Link> {t.community.signInToReply}
                                 </div>
                             )}
                         </div>
