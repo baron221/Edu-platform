@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
+import { useLanguage } from '@/context/LanguageContext';
 import styles from './VideoNotesPanel.module.css';
 
 interface Note {
@@ -113,6 +114,7 @@ function NotesTimeline({
 // ── Main Panel ────────────────────────────────────────────────
 export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, getDuration, seekTo }: VideoNotesPanelProps) {
     const { data: session } = useSession();
+    const { t } = useLanguage();
     const [notes, setNotes] = useState<Note[]>([]);
     const [content, setContent] = useState('');
     const [saving, setSaving] = useState(false);
@@ -208,7 +210,7 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                 <button className={styles.header} onClick={() => setIsOpen(v => !v)}>
                     <div className={styles.headerLeft}>
                         <span className={styles.headerIcon}>📝</span>
-                        <span className={styles.headerTitle}>My Notes</span>
+                        <span className={styles.headerTitle}>{t.notes.title}</span>
                         {notes.length > 0 && (
                             <span className={styles.badge}>{notes.length}</span>
                         )}
@@ -227,7 +229,7 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                                 <textarea
                                     ref={textareaRef}
                                     className={styles.textarea}
-                                    placeholder="Write a note at the current timestamp... (Ctrl+Enter to save)"
+                                    placeholder={t.notes.placeholder}
                                     value={content}
                                     onChange={e => setContent(e.target.value)}
                                     onFocus={startTimestampPolling}
@@ -242,7 +244,7 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                                 />
                             </div>
                             <button type="submit" className={styles.saveBtn} disabled={saving || !content.trim()}>
-                                {saving ? <span className={styles.savingDot} /> : '+ Add Note'}
+                                {saving ? <span className={styles.savingDot} /> : t.notes.add}
                             </button>
                         </form>
 
@@ -250,7 +252,7 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                         {notes.length === 0 ? (
                             <div className={styles.empty}>
                                 <div className={styles.emptyIcon}>📋</div>
-                                <p>No notes yet. Start taking notes while watching!</p>
+                                <p>{t.notes.empty}</p>
                             </div>
                         ) : (
                             <div className={styles.notesList}>
@@ -273,8 +275,8 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                                                     rows={3}
                                                 />
                                                 <div className={styles.editActions}>
-                                                    <button className={styles.editSaveBtn} onClick={() => handleEditSave(note.id)}>Save</button>
-                                                    <button className={styles.editCancelBtn} onClick={() => { setEditingId(null); setEditContent(''); }}>Cancel</button>
+                                                    <button className={styles.editSaveBtn} onClick={() => handleEditSave(note.id)}>{t.notes.save}</button>
+                                                    <button className={styles.editCancelBtn} onClick={() => { setEditingId(null); setEditContent(''); }}>{t.notes.cancel}</button>
                                                 </div>
                                             </div>
                                         ) : (
@@ -283,8 +285,8 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
 
                                         {editingId !== note.id && (
                                             <div className={styles.noteActions}>
-                                                <button className={styles.actionBtn} onClick={() => { setEditingId(note.id); setEditContent(note.content); }} title="Edit">✏️</button>
-                                                <button className={styles.actionBtn} onClick={() => handleDelete(note.id)} title="Delete">🗑️</button>
+                                                <button className={styles.actionBtn} onClick={() => { setEditingId(note.id); setEditContent(note.content); }} title={t.notes.edit}>✏️</button>
+                                                <button className={styles.actionBtn} onClick={() => handleDelete(note.id)} title={t.notes.delete}>🗑️</button>
                                             </div>
                                         )}
                                     </div>
@@ -293,7 +295,7 @@ export default function VideoNotesPanel({ lessonId, courseId, getCurrentTime, ge
                         )}
 
                         {notes.length > 0 && (
-                            <p className={styles.hint}>💡 Click on a timestamp or the timeline dot to jump to that moment</p>
+                            <p className={styles.hint}>{t.notes.hint}</p>
                         )}
                     </div>
                 )}
