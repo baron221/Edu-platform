@@ -142,6 +142,13 @@
 }
 
 /* Team */
+.teamGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 320px));
+    justify-content: center;
+    gap: 24px;
+}
+
 .teamCard {
     padding: 32px 24px;
     background: var(--bg-card);
