@@ -203,7 +203,7 @@ export const plans: Plan[] = [
         yearlyPrice: 0,
         description: 'Perfect for beginners exploring the platform',
         features: [
-            'Access to 50+ free lessons',
+            'Access to free lessons',
             'Basic course previews',
             'Community forum access',
             'Mobile app access',
@@ -273,50 +273,4 @@ export const categories = [
     { name: 'Design', icon: '🎨', count: courses.filter(c => c.category === 'Design').length },
     { name: 'Data Science', icon: '📊', count: courses.filter(c => c.category === 'Data Science').length },
     { name: 'Marketing', icon: '📢', count: courses.filter(c => c.category === 'Marketing').length },
-];
-
-export const testimonials = [
-    {
-        id: 1,
-        name: 'Ryan Mitchell',
-        role: 'Frontend Developer at Google',
-        avatar: 'RM',
-        rating: 5,
-        text: 'EduNationUz completely transformed my career. The React course was incredibly in-depth, and within 3 months I landed my dream job at Google. Worth every penny!',
-        course: 'React 18 Mastery',
-    },
-    {
-        id: 2,
-        name: 'Fatima Al-Hassan',
-        role: 'UX Designer at Apple',
-        avatar: 'FA',
-        rating: 5,
-        text: 'The UI/UX design course is phenomenal. Sarah\'s teaching style is so clear and engaging. I went from zero design knowledge to building a full portfolio.',
-        course: 'UI/UX Design Masterclass',
-    },
-    {
-        id: 3,
-        name: 'Carlos Mendez',
-        role: 'Data Scientist at Netflix',
-        avatar: 'CM',
-        rating: 5,
-        text: 'The Python AI bootcamp is hands-down the best ML course available. Dr. Webb explains complex concepts with such clarity. My salary doubled after completing it.',
-        course: 'Python & AI Bootcamp',
-    },
-    {
-        id: 4,
-        name: 'Yuki Tanaka',
-        role: 'Full-Stack Engineer at Stripe',
-        avatar: 'YT',
-        rating: 5,
-        text: 'Subscribed to the Pro plan and it\'s insane value. Access to all courses for less than a Netflix subscription. Built 3 full projects and got hired!',
-        course: 'Next.js Full-Stack',
-    },
-];
-
-export const stats = [
-    { value: '150K+', label: 'Active Students' },
-    { value: '500+', label: 'Video Courses' },
-    { value: '120+', label: 'Expert Instructors' },
-    { value: '98%', label: 'Satisfaction Rate' },
 ];

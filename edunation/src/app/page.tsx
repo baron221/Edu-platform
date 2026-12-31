@@ -26,7 +26,7 @@ interface SiteStats {
   totalLessons: number;
   avgRating: number;
   totalReviews: number;
-  satisfactionRate: number;
+  satisfactionRate: number | null;
   lastCompletedCourseTitle: string | null;
   recentCourseTitle: string | null;
   recentCourseCategory: string | null;
@@ -34,14 +34,14 @@ interface SiteStats {
   recentEnrollCount: number;
 }
 
-// Individual animated stat counter 
-function StatCounter({ target, suffix = '', label }: { target: number; suffix?: string; label: string }) {
+// Individual animated stat counter. Shows a dash until the real number is known.
+function StatCounter({ target, suffix = '', label }: { target: number | null; suffix?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref as React.RefObject<HTMLElement>);
-  const value = useCountUp(target, 2000, inView);
+  const value = useCountUp(target ?? 0, 2000, inView);
   return (
     <div ref={ref} className={styles.statItem}>
-      <div className={styles.statValue}>{formatCount(value)}{suffix}</div>
+      <div className={styles.statValue}>{target === null ? '—' : `${formatCount(value)}${suffix}`}</div>
       <div className={styles.statLabel}>{label}</div>
     </div>
   );
@@ -93,15 +93,11 @@ export default function HomePage() {
   // Derived display values
   const studentCount = stats?.totalStudents ?? 0;
   const courseCount = stats?.totalCourses ?? 0;
-  const instructorCount = stats?.totalInstructors ?? 0;
-  const satisfactionRate = stats?.satisfactionRate ?? 98;
   const avgRating = stats?.avgRating ?? 0;
   const totalReviews = stats?.totalReviews ?? 0;
   const recentCompleted = stats?.lastCompletedCourseTitle;
   const enrollCount = stats?.totalEnrollments ?? 0;
   const weeklyEnrolled = stats?.recentEnrollCount ?? 0;
-
-  const ratingDisplay = avgRating > 0 ? `${avgRating}/5` : '⭐';
 
   return (
     <div className={styles.page}>
@@ -116,10 +112,7 @@ export default function HomePage() {
           <div className={styles.heroContent}>
             <div className={styles.heroBadge}>
               <span>🚀</span>
-              {stats
-                ? (studentCount > 0 ? `${formatCount(studentCount)} ${t.home.heroBadge.replace(/^.*learners/i, 'learners').split('learners')[1] || 'learners active now'}` : t.home.heroBadge)
-                : t.home.heroBadge
-              }
+              {studentCount > 0 ? t.home.heroBadgeUsers(formatCount(studentCount)) : t.home.heroBadge}
             </div>
 
             <h1 className={styles.heroTitle}>
@@ -138,53 +131,49 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className={styles.socialProof}>
-              <div className={styles.avatarStack}>
-                {['AJ', 'SC', 'MW', 'JR'].map((a, i) => (
-                  <div key={i} className={styles.avatar} style={{ zIndex: 4 - i }}>{a}</div>
-                ))}
+            {totalReviews > 0 && (
+              <div className={styles.socialProof}>
+                <p>
+                  <strong>{avgRating}/5</strong>{' '}
+                  {t.home.ratingText(totalReviews.toLocaleString())}
+                </p>
               </div>
-              <p>
-                <strong>{avgRating > 0 ? `${avgRating}/5` : '4.9/5'}</strong>{' '}
-                {totalReviews > 0
-                  ? `avg rating from ${totalReviews.toLocaleString()}+ reviews`
-                  : t.home.ratingText
-                }
-              </p>
-            </div>
+            )}
           </div>
 
           {/* Hero Visual */}
           <div className={styles.heroVisual}>
-            <div className={styles.floatingCard1}>
-              <div className={styles.fcIcon}>🎯</div>
-              <div>
-                <div className={styles.fcLabel}>{t.home.todayGoal}</div>
-                <div className={styles.fcValue}>{stats?.recentCourseTitle?.slice(0, 22) || 'React Hooks'}</div>
-                <div className="progress-bar" style={{ marginTop: '8px' }}>
-                  <div className="progress-fill" style={{ width: '68%' }} />
-                </div>
-                <div className={styles.fcSub}>{t.home.goalProgress}</div>
-              </div>
-            </div>
-
-            <div className={styles.floatingCard2}>
-              <div className={styles.fcIcon2}>🏆</div>
-              <div>
-                <div className={styles.fcLabel}>{t.home.congrats}</div>
-                <div className={styles.fcValue}>{t.home.courseCompleted}</div>
-                <div className={styles.fcSub}>
-                  {recentCompleted ? recentCompleted.slice(0, 28) : 'UI/UX Design Masterclass'}
+            {stats?.recentCourseTitle && (
+              <div className={styles.floatingCard1}>
+                <div className={styles.fcIcon}>🎯</div>
+                <div>
+                  <div className={styles.fcLabel}>{t.home.todayGoal}</div>
+                  <div className={styles.fcValue}>{stats.recentCourseTitle.slice(0, 22)}</div>
+                  <div className="progress-bar" style={{ marginTop: '8px' }}>
+                    <div className="progress-fill" style={{ width: '68%' }} />
+                  </div>
+                  <div className={styles.fcSub}>{t.home.goalProgress}</div>
                 </div>
               </div>
-            </div>
+            )}
 
-            <div className={styles.floatingCard3}>
-              <div className={styles.fcBig}>
-                {courseCount > 0 ? formatCount(courseCount) : '500+'}
+            {recentCompleted && (
+              <div className={styles.floatingCard2}>
+                <div className={styles.fcIcon2}>🏆</div>
+                <div>
+                  <div className={styles.fcLabel}>{t.home.congrats}</div>
+                  <div className={styles.fcValue}>{t.home.courseCompleted}</div>
+                  <div className={styles.fcSub}>{recentCompleted.slice(0, 28)}</div>
+                </div>
               </div>
-              <div className={styles.fcLabel}>{t.home.videoCourses}</div>
-            </div>
+            )}
+
+            {courseCount > 0 && (
+              <div className={styles.floatingCard3}>
+                <div className={styles.fcBig}>{formatCount(courseCount)}</div>
+                <div className={styles.fcLabel}>{t.home.videoCourses}</div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -204,19 +193,19 @@ export default function HomePage() {
 
           <div className={styles.statsGrid}>
             <StatCounter
-              target={studentCount}
+              target={stats?.totalStudents ?? null}
               label={t.stats[0].label}
             />
             <StatCounter
-              target={courseCount > 0 ? courseCount : 500}
+              target={stats?.totalCourses ?? null}
               label={t.stats[1].label}
             />
             <StatCounter
-              target={instructorCount > 0 ? instructorCount : 120}
+              target={stats?.totalInstructors ?? null}
               label={t.stats[2].label}
             />
             <StatCounter
-              target={satisfactionRate}
+              target={stats?.satisfactionRate ?? null}
               suffix="%"
               label={t.stats[3].label}
             />
@@ -329,44 +318,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ========== TESTIMONIALS ========== */}
-      <section className="section">
-        <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-            <div className="section-label" style={{ margin: '0 auto 20px' }}>{t.home.testimonialLabel}</div>
-            <h2 className="section-title">
-              {t.home.testimonialTitle1} <span className="gradient-text">{t.home.testimonialTitleGrad}</span>
-            </h2>
-          </div>
-
-          <div className={styles.scrollContainer}>
-            <div className={styles.scrollContent}>
-              {[
-                { id: 1, name: 'Ryan Mitchell', role: 'Frontend Developer at Google', avatar: 'RM', rating: 5, text: t.language === 'uz' ? "EduNationUz mening kareramni to'liq o'zgartirdi. React kursi juda chuqur bo'lib, 3 oyda Google'da orzuimdagi ishga kirdim!" : t.language === 'ru' ? 'EduNationUz полностью изменил мою карьеру. Курс React был невероятно глубоким, и через 3 месяца я получил работу мечты в Google!' : 'EduNationUz completely transformed my career. The React course was incredibly in-depth, and within 3 months I landed my dream job at Google!', course: 'React 18 Mastery' },
-                { id: 2, name: 'Fatima Al-Hassan', role: 'UX Designer at Apple', avatar: 'FA', rating: 5, text: t.language === 'uz' ? "UI/UX dizayn kursi ajoyib. Sarah's ta'lim uslubi juda aniq va qiziqarli. Noldan to'liq portfolio qurishgacha yetdim." : t.language === 'ru' ? 'Курс UI/UX дизайна феноменален. Стиль преподавания Сары такой ясный и увлекательный. Я прошла путь от нуля до полного портфолио.' : "The UI/UX design course is phenomenal. Sarah's teaching style is so clear and engaging. I went from zero to building a full portfolio.", course: 'UI/UX Design Masterclass' },
-                { id: 3, name: 'Carlos Mendez', role: 'Data Scientist at Netflix', avatar: 'CM', rating: 5, text: t.language === 'uz' ? "Python AI bootcamp hech shubhasiz eng yaxshi ML kursi. Dr. Webb murakkab tushunchalarni juda aniq tushuntiradi. Maoshim ikki barobarga o'sdi!" : t.language === 'ru' ? 'Буткемп Python AI — бесспорно лучший курс по ML. Доктор Вебб объясняет сложные концепции с такой ясностью. Моя зарплата удвоилась!' : 'The Python AI bootcamp is hands-down the best ML course available. My salary doubled after completing it.', course: 'Python & AI Bootcamp' },
-                { id: 4, name: 'Yuki Tanaka', role: 'Full-Stack Engineer at Stripe', avatar: 'YT', rating: 5, text: t.language === 'uz' ? "Pro rejaga obuna bo'ldim va bu ajoyib narx! Netflix obunasidan ham arzonroq narxda barcha kurslarga kiring. 3 ta to'liq loyiha qurib, ishga oldim!" : t.language === 'ru' ? 'Подписался на план Pro — это невероятная ценность. Доступ ко всем курсам дешевле подписки на Netflix. Построил 3 проекта и устроился!' : "Subscribed to the Pro plan and it's insane value. Access to all courses for less than a Netflix subscription. Built 3 projects and got hired!", course: 'Next.js Full-Stack' },
-              ].map(testimonial => (
-                <div key={testimonial.id} className={styles.scrollItemTestimonial}>
-                  <div className={styles.testimonialCard}>
-                    <div className={styles.testimonialQuote}>&quot;</div>
-                    <p className={styles.testimonialText}>{testimonial.text}</p>
-                    <div className={styles.testimonialMeta}>
-                      <div className={styles.testimonialAvatar}>{testimonial.avatar}</div>
-                      <div>
-                        <div className={styles.testimonialName}>{testimonial.name}</div>
-                        <div className={styles.testimonialRole}>{testimonial.role}</div>
-                      </div>
-                    </div>
-                    <div className={styles.testimonialStars}>{'★'.repeat(testimonial.rating)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ========== CTA BANNER ========== */}
       <section className={styles.ctaBanner}>
         <div className={styles.ctaOrb} />
@@ -376,12 +327,8 @@ export default function HomePage() {
               {t.home.ctaTitle1} <span className="gradient-text">{t.home.ctaTitleGrad}</span>
             </h2>
             <p className={styles.ctaSubtitle}>
-              {enrollCount > 0
-                ? (t.language === 'uz'
-                  ? `${formatCount(enrollCount)} ta yozilish bilan qo'shiling. Bugun ${courseCount}+ kursga kiring.`
-                  : t.language === 'ru'
-                    ? `Присоединяйтесь к ${formatCount(enrollCount)} зачислениям. Доступ к ${courseCount}+ курсам сегодня.`
-                    : `Join ${formatCount(enrollCount)} enrollments. Access ${courseCount}+ courses today.`)
+              {enrollCount > 0 && courseCount > 0
+                ? t.home.ctaSubtitleLive(formatCount(enrollCount), formatCount(courseCount))
                 : t.home.ctaSubtitle}
             </p>
             <div className={styles.ctaButtons}>

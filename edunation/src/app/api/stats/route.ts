@@ -57,7 +57,7 @@ export async function GET() {
             ? Math.round(
                 (avgRating / 5) * 100
             )
-            : 98, // default until reviews exist
+            : null, // unknown until there are reviews
         lastCompletedCourseTitle: lastCompletedCert?.course?.title || null,
         recentCourseTitle: recentCourse?.title || null,
         recentCourseCategory: recentCourse?.category || null,

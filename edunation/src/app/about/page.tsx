@@ -3,19 +3,32 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './page.module.css';
 
-const milestones = [
-    { year: '2020', en: 'EduNationUz founded with 10 free courses', uz: "EduNationUz 10 ta bepul kurs bilan ta'sis etildi", ru: 'EduNationUz основана с 10 бесплатными курсами' },
-    { year: '2021', en: 'Reached 10,000 active learners', uz: '10,000 faol o\'quvchiga erishildi', ru: 'Достигнуто 10,000 активных студентов' },
-    { year: '2022', en: 'Launched Pro subscription and mobile app', uz: 'Pro obuna va mobil ilova ishga tushirildi', ru: 'Запущена подписка Pro и мобильное приложение' },
-    { year: '2023', en: '100,000 students milestone. Launched Enterprise plan.', uz: '100 000 o\'quvchi milodiyasi. Korporativ reja ishga tushirildi.', ru: 'Рубеж 100 000 студентов. Запущен корпоративный план.' },
-    { year: '2024', en: '150K+ learners in 120 countries', uz: '120 mamlakatda 150K+ o\'quvchi', ru: '150K+ студентов в 120 странах' },
+type Lang = 'en' | 'uz' | 'ru';
+type Localized = Record<Lang, string>;
+
+// Dates come from this repository's history. Please only add milestones that can be verified.
+const milestones: { date: Localized; text: Localized }[] = [
+    {
+        date: { en: 'Feb 2026', uz: 'Fev 2026', ru: 'Фев 2026' },
+        text: { en: 'Development of EduNationUz started', uz: 'EduNationUz ustida ish boshlandi', ru: 'Началась разработка EduNationUz' },
+    },
+    {
+        date: { en: 'Mar 2026', uz: 'Mar 2026', ru: 'Мар 2026' },
+        text: { en: 'Certificates, course communities and expert sessions added', uz: "Sertifikatlar, kurs hamjamiyatlari va ekspertlar bilan darslar qo'shildi", ru: 'Добавлены сертификаты, сообщества курсов и занятия с экспертами' },
+    },
+    {
+        date: { en: 'Nov 2026', uz: 'Noy 2026', ru: 'Ноя 2026' },
+        text: { en: 'Source code opened under the MIT license, and an AI tutor added for whole courses', uz: "Dastur kodi MIT litsenziyasi bilan ochildi, butun kurs bo'yicha AI yordamchi qo'shildi", ru: 'Исходный код открыт под лицензией MIT, добавлен ИИ-репетитор по всему курсу' },
+    },
 ];
 
-const team = [
-    { name: 'Bakhromjon Tulkinov', role: { en: 'CEO & Co-Founder', uz: 'Bosh direktor va hammuassis', ru: 'Генеральный директор и соучредитель' }, avatar: 'AO', bio: { en: 'Former Stanford CS professor with 15 years of ed-tech experience.', uz: '15 yillik ta\'lim texnologiyalari tajribasiga ega sobiq Stanford CS professori.', ru: 'Бывший профессор CS Стэнфорда с 15-летним опытом в edtech.' } },
-    { name: 'Liam Chen', role: { en: 'CTO & Co-Founder', uz: 'Bosh texnologiya direktori va hammuassis', ru: 'Технический директор и соучредитель' }, avatar: 'LC', bio: { en: 'Previously at Google. Built scalable learning platforms serving millions.', uz: 'Avval Google-da ishlagan. Millionlar uchun kengaytiriladigan o\'quv platformalarini qurgan.', ru: 'Ранее в Google. Создал масштабируемые учебные платформы для миллионов.' } },
-    { name: 'Isabella Russo', role: { en: 'Head of Content', uz: 'Kontent rahbari', ru: 'Руководитель контента' }, avatar: 'IR', bio: { en: 'Curriculum designer who has created 200+ online courses.', uz: '200+ onlayn kurs yaratgan o\'quv dasturi dizayneri.', ru: 'Разработчик учебных программ, создавший 200+ онлайн-курсов.' } },
-    { name: 'Marcus Webb', role: { en: 'Lead Instructor', uz: 'Bosh o\'qituvchi', ru: 'Ведущий преподаватель' }, avatar: 'MW', bio: { en: 'Award-winning data scientist, AI researcher, and prolific educator.', uz: 'Mukofotlangan ma\'lumotlar olimi, sun\'iy intellekt tadqiqotchisi va samarali muallim.', ru: 'Отмеченный наградами учёный по данным, исследователь ИИ и плодовитый педагог.' } },
+const team: { name: string; avatar: string; role: Localized; bio: Localized }[] = [
+    {
+        name: 'Bakhromjon Tulkinov',
+        avatar: 'BT',
+        role: { en: 'Founder', uz: 'Asoschi', ru: 'Основатель' },
+        bio: { en: 'University lecturer and full-stack developer.', uz: "Universitet o'qituvchisi va full-stack dasturchi.", ru: 'Преподаватель университета и full-stack разработчик.' },
+    },
 ];
 
 export default function AboutPage() {
@@ -67,9 +80,9 @@ export default function AboutPage() {
                     <div className={styles.timeline}>
                         {milestones.map((m, i) => (
                             <div key={i} className={styles.milestone}>
-                                <div className={styles.milestoneYear}>{m.year}</div>
+                                <div className={styles.milestoneYear}>{m.date[language as Lang]}</div>
                                 <div className={styles.milestoneDot} />
-                                <div className={styles.milestoneText}>{m[language as 'en' | 'uz' | 'ru']}</div>
+                                <div className={styles.milestoneText}>{m.text[language as Lang]}</div>
                             </div>
                         ))}
                     </div>
@@ -80,13 +93,13 @@ export default function AboutPage() {
             <section className="section">
                 <div className="container">
                     <h2 className={styles.sectionTitle}>{t.about.teamTitle}</h2>
-                    <div className="grid-4">
+                    <div className={styles.teamGrid}>
                         {team.map((member, i) => (
                             <div key={i} className={styles.teamCard}>
                                 <div className={styles.teamAvatar}>{member.avatar}</div>
                                 <h3 className={styles.teamName}>{member.name}</h3>
-                                <div className={styles.teamRole}>{member.role[language as 'en' | 'uz' | 'ru']}</div>
-                                <p className={styles.teamBio}>{member.bio[language as 'en' | 'uz' | 'ru']}</p>
+                                <div className={styles.teamRole}>{member.role[language as Lang]}</div>
+                                <p className={styles.teamBio}>{member.bio[language as Lang]}</p>
                             </div>
                         ))}
                     </div>
